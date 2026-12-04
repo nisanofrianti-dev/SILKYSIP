@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", ui-serif, Georgia, serif;
+
+  --color-brand-cream: #FAF7F2;
+  --color-brand-ivory: #F4EFEA;
+  --color-brand-latte: #E8DEC8;
+  --color-brand-caramel: #C67D38;
+  --color-brand-caramelDark: #9E5B20;
+  --color-brand-caramelLight: #E8A363;
+  --color-brand-coffee: #23150F;
+  --color-brand-coffeeLight: #3D271D;
+  --color-brand-coffeeMuted: #685348;
+  --color-brand-amber: #DF9B52;
+
+  --shadow-soft: 0 8px 30px rgba(35, 21, 15, 0.06);
+  --shadow-warm: 0 12px 35px rgba(198, 125, 56, 0.15);
+}
+
+:root {
+  --background: #FAF7F2;
+  --foreground: #23150F;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAF7F2;
+  color: #23150F;
+  overflow-x: hidden;
+}
+
+.bg-pattern {
+  background-color: #FAF7F2;
+  background-image: radial-gradient(rgba(198, 125, 56, 0.12) 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4EFEA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E8DEC8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C67D38;
+}
