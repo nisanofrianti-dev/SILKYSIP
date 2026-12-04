@@ -96,27 +96,23 @@ export function PaymentProofClient({
         return;
       }
 
-      const { error: updatePayErr } = await supabase
-        .from("payments")
-        .update({
-          proof_image_url: filePath,
-          payment_status: "Menunggu Verifikasi",
-          rejection_reason: "",
-        })
-        .eq("id", payment.id);
-
-      if (updatePayErr) {
-        toast.error("Gagal menyimpan status pembayaran", updatePayErr.message);
+      const submitRes = await fetch("/api/payment-proof/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: order.id,
+          paymentId: payment.id,
+          proofPath: filePath,
+        }),
+      });
+      const submitData = await submitRes.json().catch(() => null);
+      if (!submitRes.ok) {
+        toast.error(
+          "Gagal menyimpan status pembayaran",
+          submitData?.error || "Terjadi kesalahan"
+        );
         return;
       }
-
-      await supabase
-        .from("orders")
-        .update({
-          payment_status: "Menunggu Verifikasi",
-          order_status: "Verifikasi Pembayaran",
-        })
-        .eq("id", order.id);
 
       toast.success(
         "Bukti Pembayaran Terkirim",

@@ -13,7 +13,12 @@ export async function GET(req: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) {
+    return NextResponse.json(
+      { error: "Sesi login Anda telah berakhir. Silakan login ulang." },
+      { status: 401 }
+    );
+  }
 
   const { searchParams } = new URL(req.url);
   const path = searchParams.get("path");
@@ -39,15 +44,26 @@ export async function GET(req: Request) {
   }
 
   const adminClient = createAdminClient();
-  const storageClient = adminClient ?? supabase;
+  if (adminClient) {
+    const { data, error } = await adminClient.storage
+      .from("payment-proofs")
+      .createSignedUrl(path, 3600);
+    if (!error && data?.signedUrl) {
+      return NextResponse.json({ url: data.signedUrl });
+    }
+  }
 
-  const { data, error } = await storageClient.storage
+  const { data, error } = await supabase.storage
     .from("payment-proofs")
     .createSignedUrl(path, 3600);
 
   if (error || !data?.signedUrl) {
     return NextResponse.json(
-      { error: error?.message || "Gagal membuat URL bukti pembayaran" },
+      {
+        error:
+          error?.message ||
+          "Gagal membuat URL bukti pembayaran. Periksa SUPABASE_SECRET_KEY dan policy storage.",
+      },
       { status: 500 }
     );
   }

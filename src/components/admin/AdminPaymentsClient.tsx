@@ -32,11 +32,18 @@ export function AdminPaymentsClient({
       return;
     }
     const res = await fetch(
-      `/api/payment-proof/signed-url?path=${encodeURIComponent(path)}`
+      `/api/payment-proof/signed-url?path=${encodeURIComponent(path)}`,
+      { credentials: "include" }
     );
-    const data = await res.json();
-    if (!res.ok || !data.url) {
-      toast.error("Gagal memuat bukti pembayaran", data.error);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.url) {
+      toast.error(
+        "Gagal memuat bukti pembayaran",
+        data?.error || `HTTP ${res.status}`
+      );
+      if (res.status === 401) {
+        router.push("/admin/login?next=/admin/payments");
+      }
       return;
     }
     setZoomUrl(data.url);
@@ -51,6 +58,7 @@ export function AdminPaymentsClient({
     try {
       const res = await fetch("/api/admin/payments/verify", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: payment.order_id,
@@ -58,9 +66,15 @@ export function AdminPaymentsClient({
           rejectionReason: reason,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error("Gagal memverifikasi pembayaran", data.error || "Terjadi kesalahan");
+        toast.error(
+          "Gagal memverifikasi pembayaran",
+          data?.error || `HTTP ${res.status}`
+        );
+        if (res.status === 401) {
+          router.push("/admin/login?next=/admin/payments");
+        }
         return;
       }
 
@@ -141,7 +155,9 @@ export function AdminPaymentsClient({
                     p.payment_status
                   )}`}
                 >
-                  {p.payment_status}
+                  {p.order?.order_status === "Dibatalkan"
+                    ? "Dibatalkan"
+                    : p.payment_status}
                 </span>
               </div>
 
@@ -173,7 +189,8 @@ export function AdminPaymentsClient({
                   </span>
                 </button>
 
-                {p.payment_status !== "Berhasil" && (
+                {p.payment_status !== "Berhasil" &&
+                  p.order?.order_status !== "Dibatalkan" && (
                   <>
                     <button
                       type="button"

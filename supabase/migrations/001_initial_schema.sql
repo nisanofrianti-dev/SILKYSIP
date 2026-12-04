@@ -472,6 +472,7 @@ DECLARE
   v_admin_id UUID := auth.uid();
   v_order RECORD;
   v_item RECORD;
+  v_product_stock INTEGER;
 BEGIN
   IF v_admin_id IS NULL OR NOT public.is_admin() THEN
     RAISE EXCEPTION 'Unauthorized: hanya admin yang dapat memverifikasi pembayaran';
@@ -490,16 +491,23 @@ BEGIN
     -- Deduct stock atomically ONLY if not already deducted
     IF NOT v_order.stock_deducted THEN
       FOR v_item IN
-        SELECT oi.product_id, oi.product_name, oi.quantity, p.stock
+        SELECT oi.product_id, oi.product_name, oi.quantity
         FROM public.order_items oi
-        LEFT JOIN public.products p ON p.id = oi.product_id
         WHERE oi.order_id = p_order_id
-        FOR UPDATE OF p
       LOOP
         IF v_item.product_id IS NOT NULL THEN
-          IF v_item.stock < v_item.quantity THEN
+          SELECT stock INTO v_product_stock
+          FROM public.products
+          WHERE id = v_item.product_id
+          FOR UPDATE;
+
+          IF NOT FOUND THEN
+            RAISE EXCEPTION 'Produk "%" tidak ditemukan di katalog', v_item.product_name;
+          END IF;
+
+          IF v_product_stock < v_item.quantity THEN
             RAISE EXCEPTION 'Stok produk "%" tidak mencukupi untuk konfirmasi (tersisa %, diminta %)',
-              v_item.product_name, v_item.stock, v_item.quantity;
+              v_item.product_name, v_product_stock, v_item.quantity;
           END IF;
 
           UPDATE public.products
