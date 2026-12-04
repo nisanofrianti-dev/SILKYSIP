@@ -23,6 +23,7 @@ import {
   formatDateTime,
   formatRupiah,
   getOrderStatusColor,
+  getPaymentStatusColor,
 } from "@/lib/utils";
 import type { Order, Product, StockMovement } from "@/types/database";
 
@@ -265,30 +266,41 @@ export default async function AdminDashboardPage() {
               <p className="text-xs text-brand-coffeeMuted">Belum ada pesanan masuk.</p>
             ) : (
               <div className="space-y-2.5">
-                {orders.slice(0, 5).map((o) => (
-                  <Link
-                    key={o.id}
-                    href="/admin/orders"
-                    className="block rounded-2xl border border-brand-latte/60 p-3 hover:border-brand-caramel transition-colors"
-                  >
-                    <div className="flex justify-between text-xs font-bold text-brand-coffee">
-                      <span>{o.order_number}</span>
-                      <span>{formatRupiah(o.total)}</span>
-                    </div>
-                    <div className="flex justify-between items-center mt-1 text-[10px]">
-                      <span className="text-brand-coffeeMuted truncate max-w-[140px]">
-                        {o.recipient_name}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full font-bold border ${getOrderStatusColor(
-                          o.order_status
-                        )}`}
-                      >
-                        {o.order_status}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+                {orders.slice(0, 5).map((o) => {
+                  const isRejected =
+                    o.order_status !== "Dibatalkan" && o.payment_status === "Ditolak";
+                  const badgeLabel = isRejected ? "Ditolak" : o.order_status;
+                  const badgeClass = isRejected
+                    ? getPaymentStatusColor("Ditolak")
+                    : getOrderStatusColor(o.order_status);
+
+                  return (
+                    <Link
+                      key={o.id}
+                      href="/admin/orders"
+                      className={`block rounded-2xl border p-3 transition-colors ${
+                        isRejected || o.order_status === "Dibatalkan"
+                          ? "border-rose-200 bg-rose-50/40 hover:border-rose-300"
+                          : "border-brand-latte/60 hover:border-brand-caramel"
+                      }`}
+                    >
+                      <div className="flex justify-between text-xs font-bold text-brand-coffee">
+                        <span>{o.order_number}</span>
+                        <span>{formatRupiah(o.total)}</span>
+                      </div>
+                      <div className="flex justify-between items-center mt-1 text-[10px]">
+                        <span className="text-brand-coffeeMuted truncate max-w-[140px]">
+                          {o.recipient_name}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-bold border ${badgeClass}`}
+                        >
+                          {badgeLabel}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -160,13 +160,24 @@ export default async function CustomerDashboardPage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between mt-1.5">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getOrderStatusColor(
-                          order.order_status
-                        )}`}
-                      >
-                        {order.order_status}
-                      </span>
+                      {order.payment_status === "Ditolak" &&
+                      order.order_status !== "Dibatalkan" ? (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getPaymentStatusColor(
+                            "Ditolak"
+                          )}`}
+                        >
+                          Pembayaran Ditolak
+                        </span>
+                      ) : (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getOrderStatusColor(
+                            order.order_status
+                          )}`}
+                        >
+                          {order.order_status}
+                        </span>
+                      )}
                       <span className="text-[10px] text-brand-coffeeMuted">
                         Lihat Detail →
                       </span>

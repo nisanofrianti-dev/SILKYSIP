@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Camera, KeyRound, Loader2, LogOut, Save } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, Profile } from "@/types/database";
-import { formatDateShort, formatRupiah, getOrderStatusColor } from "@/lib/utils";
+import { formatDateShort, formatRupiah, getOrderStatusColor, getPaymentStatusColor } from "@/lib/utils";
 import { useToast } from "./ToastProvider";
 
 interface ProfileClientProps {
@@ -315,12 +315,13 @@ export function ProfileClient({ profile, recentOrders }: ProfileClientProps) {
               <div className="space-y-2.5">
                 {recentOrders.map((o) => {
                   const isCancelled = o.order_status === "Dibatalkan";
+                  const isRejected = !isCancelled && o.payment_status === "Ditolak";
                   return (
                     <Link
                       key={o.id}
                       href="/orders"
                       className={`block rounded-2xl border p-3 transition-colors ${
-                        isCancelled
+                        isCancelled || isRejected
                           ? "border-rose-200 bg-rose-50/40 hover:border-rose-300"
                           : "border-brand-latte/50 hover:border-brand-caramel"
                       }`}
@@ -338,11 +339,13 @@ export function ProfileClient({ profile, recentOrders }: ProfileClientProps) {
                           {formatDateShort(o.created_at)}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full font-bold border ${getOrderStatusColor(
-                            o.order_status
-                          )}`}
+                          className={`px-2 py-0.5 rounded-full font-bold border ${
+                            isRejected
+                              ? getPaymentStatusColor("Ditolak")
+                              : getOrderStatusColor(o.order_status)
+                          }`}
                         >
-                          {o.order_status}
+                          {isRejected ? "Ditolak" : o.order_status}
                         </span>
                       </div>
                     </Link>
